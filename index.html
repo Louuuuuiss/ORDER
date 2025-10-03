@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>滷味點餐系統</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "微軟正黑體", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 10px;
+      color: #2c3e50;
+    }
+
+    .container {
+      max-width: 100%;
+      width: 100%;
+      margin: 10px auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(8px);
+    }
+
+    h2 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    h3 {
+      color: #34495e;
+      margin: 15px 0 10px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      border-left: 4px solid #3498db;
+      padding-left: 10px;
+    }
+
+    h4 {
+      color: #2c3e50;
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Top-right buttons */
+    .top-right-buttons {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+      z-index: 1000;
+    }
+
+    .admin-toggle-btn,
+    .back-to-start-btn,
+    .refresh-menu-btn,
+    .cart-toggle-btn {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .admin-toggle-btn:hover,
+    .back-to-start-btn:hover,
+    .refresh-menu-btn:hover,
+    .cart-toggle-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(52, 152, 219, 0.4);
+    }
+
+    .cart-toggle-btn {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+      box-shadow: 0 3px 8px rgba(231, 76, 60, 0.3) !important;
+    }
+
+    /* Admin overlay */
+    .admin-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      padding-top: 15px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .admin-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .admin-modal {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      width: 95%;
+      max-width: 600px;
+      max-height: 95vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+    }
+
+    .admin-overlay.show .admin-modal {
+      transform: translateY(0);
+    }
+
+    .admin-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .admin-close-btn:hover {
+      background: linear-gradient(135deg, #2980b9 0%, #2c3e50 100%);
+      transform: scale(1.1);
+    }
+
+    /* Start div */
+    #startDiv {
+      text-align: center;
+      padding: 15px;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 10px;
+      color: white;
+      margin-bottom: 15px;
+    }
+
+    #startDiv label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    textarea {
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      border: 1px solid #e1e8ed;
+      background: white;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin: 6px 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+      width: 100%; /* 備註欄位寬度與畫面同寬 */
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+      color: white;
+      cursor: pointer;
+      margin: 6px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      box-shadow: 0 3px 8px rgba(76, 175, 80, 0.3);
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(76, 175, 80, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      text-align: center;
+      border-bottom: 1px solid #f1f3f4;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background-color: #f8f9ff;
+      transition: all 0.2s ease;
+    }
+
+    td button {
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-width: 32px;
+      margin: 0 2px;
+      border-radius: 6px;
+    }
+
+    td button:first-of-type {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+      box-shadow: 0 3px 8px rgba(255, 107, 107, 0.3);
+    }
+
+    td button:last-of-type {
+      background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+      box-shadow: 0 3px 8px rgba(76, 175, 80, 0.3);
+    }
+
+    td:nth-child(4) {
+      width: 80px;
+      font-weight: 600;
+      color: #27ae60;
+    }
+
+    td:nth-child(3) {
+      font-weight: 600;
+    }
+
+    /* 修改：購物車總金額與點餐畫面樣式一致 */
+    #totalPriceBox, #cartTotalPriceBox {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      color: #2c3e50;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(255, 154, 158, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    #submitOrder {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 10px 25px;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      display: block;
+      margin: 15px auto;
+    }
+
+    #queryDiv {
+      margin-top: 15px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    #queryResultContainer {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    #queryTable th,
+    #queryTable td {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 8px;
+    }
+
+    #queryTable th {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    #queryBtn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 3px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .admin-controls {
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .admin-controls button {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      box-shadow: 0 3px 8px rgba(231, 76, 60, 0.3);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .select-all-btn {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
+      box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3) !important;
+    }
+
+    .checkbox-col {
+      width: 35px;
+    }
+
+    .checkbox-col input[type="checkbox"] {
+      transform: scale(1.2);
+      margin: 0 auto;
+    }
+
+    .order-row {
+      cursor: pointer;
+    }
+
+    .order-details {
+      background: #f8f9fa;
+      border-top: none !important;
+    }
+
+    .order-details td {
+      padding: 12px;
+    }
+
+    .order-details table {
+      margin: 0;
+      box-shadow: none;
+    }
+
+    .order-details th {
+      background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+      font-size: 0.85rem;
+    }
+
+    .category-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+      justify-content: center;
+    }
+
+    .category-buttons button {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .category-section {
+      margin-top: 15px;
+    }
+
+    .category-section h3 {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    #menuTable {
+      table-layout: auto;
+    }
+
+    #menuTable th,
+    #menuTable td {
+      padding: 8px 6px;
+      font-size: 0.85rem;
+    }
+
+    #menuTable th {
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    }
+
+    #menuTable input[type="text"],
+    #menuTable input[type="number"],
+    #menuTable select {
+      width: 100%;
+      max-width: 100px;
+      padding: 5px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    #menuTable button {
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
+
+    .sold-out {
+      color: #e74c3c;
+      font-weight: bold;
+      background-color: #ffebee;
+    }
+
+    .sold-out button {
+      background-color: #bdc3c7 !important;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* 購物車樣式 */
+    #cartDiv {
+      margin-top: 15px;
+    }
+
+    .cart-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cart-actions button {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    #clearCartBtn {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      box-shadow: 0 3px 8px rgba(231, 76, 60, 0.3);
+    }
+
+    #continueOrderBtn {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    #submitOrderFromCart {
+      background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+      box-shadow: 0 3px 8px rgba(76, 175, 80, 0.3);
+    }
+
+    /* 備註樣式 */
+    .note-section {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      padding: 12px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .note-label {
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #2c3e50;
+    }
+
+    .note-content {
+      background: white;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #e1e8ed;
+      min-height: 40px;
+      white-space: pre-wrap; /* 保留換行符號 */
+      word-wrap: break-word; /* 長文字自動換行 */
+      overflow-wrap: break-word; /* 長文字自動換行 */
+      max-height: 200px; /* 限制最大高度 */
+      overflow-y: auto; /* 超過高度顯示捲軸 */
+    }
+
+    .no-note {
+      color: #7f8c8d;
+      font-style: italic;
+    }
+
+    /* 查詢訂單表格調整 */
+    #queryTable {
+      margin-bottom: 15px;
+    }
+
+    /* 新增：上下移動按鈕樣式 */
+    .move-btn {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
+      box-shadow: 0 2px 6px rgba(52, 152, 219, 0.3) !important;
+      padding: 4px 6px !important;
+      font-size: 0.75rem !important;
+      min-width: 28px !important;
+    }
+
+    .move-btn:disabled {
+      background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%) !important;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+
+      .container {
+        padding: 12px;
+        margin: 8px auto;
+        border-radius: 8px;
+      }
+
+      h2 {
+        font-size: 1.6rem;
+        margin-bottom: 15px;
+      }
+
+      h3 {
+        font-size: 1.2rem;
+        margin: 12px 0 8px;
+      }
+
+      h4 {
+        font-size: 1rem;
+      }
+
+      #startDiv {
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+
+      #startDiv label {
+        font-size: 0.9rem;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="password"],
+      textarea {
+        padding: 7px 8px;
+        font-size: 0.85rem;
+      }
+
+      button {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+      }
+
+      #totalPriceBox, #cartTotalPriceBox {
+        font-size: 1.2rem;
+        padding: 12px;
+        margin: 12px 0;
+      }
+
+      #submitOrder {
+        padding: 8px 20px;
+        font-size: 0.85rem;
+      }
+
+      #queryDiv {
+        margin-top: 12px;
+        padding: 10px;
+      }
+
+      #queryResultContainer {
+        padding: 10px;
+        margin-top: 12px;
+      }
+
+      table {
+        margin: 12px 0;
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      th,
+      td {
+        padding: 8px 6px;
+        font-size: 0.8rem;
+        min-width: 60px;
+      }
+
+      td button {
+        padding: 4px 6px;
+        font-size: 0.8rem;
+        min-width: 28px;
+      }
+
+      .top-right-buttons {
+        top: 8px;
+        right: 8px;
+        gap: 6px;
+      }
+
+      .admin-toggle-btn,
+      .back-to-start-btn,
+      .refresh-menu-btn,
+      .cart-toggle-btn {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+      }
+
+      .admin-modal {
+        padding: 12px;
+        width: 95%;
+        max-height: 95vh;
+      }
+
+      .admin-close-btn {
+        top: 8px;
+        right: 8px;
+        width: 24px;
+        height: 24px;
+        font-size: 0.8rem;
+      }
+
+      .admin-controls {
+        gap: 6px;
+      }
+
+      .admin-controls button {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+      }
+
+      .checkbox-col {
+        width: 30px;
+      }
+
+      .checkbox-col input[type="checkbox"] {
+        transform: scale(1.1);
+      }
+
+      .category-buttons {
+        gap: 6px;
+      }
+
+      .category-buttons button {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+      }
+
+      #menuTable th,
+      #menuTable td {
+        padding: 6px 4px;
+        font-size: 0.8rem;
+      }
+
+      #menuTable input[type="text"],
+      #menuTable input[type="number"],
+      #menuTable select {
+        max-width: 90px;
+        padding: 4px;
+        font-size: 0.8rem;
+      }
+
+      #menuTable button {
+        padding: 4px 6px;
+        font-size: 0.8rem;
+      }
+
+      .cart-actions {
+        flex-direction: column;
+      }
+
+      .cart-actions button {
+        width: 100%;
+      }
+
+      .note-section {
+        padding: 10px;
+        margin: 12px 0;
+      }
+
+      .move-btn {
+        padding: 3px 5px !important;
+        font-size: 0.7rem !important;
+        min-width: 24px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 右上角按鈕 -->
+    <div class="top-right-buttons">
+      <button class="cart-toggle-btn hidden" onclick="showCart()">🛒 檢視購物車 (<span id="cartCount">0</span>)</button>
+      <button class="refresh-menu-btn hidden" onclick="refreshMenu()">🔄</button>
+      <button class="back-to-start-btn hidden" onclick="goBack()">↩</button>
+      <button class="admin-toggle-btn" onclick="toggleAdminOverlay()">⚙️</button>
+    </div>
+
+    <h2>🍲 滷味點餐系統</h2>
+
+    <!-- 開始點餐 -->
+    <div id="startDiv">
+      <label>👤 顧客名稱: 
+        <input type="text" id="customerName" placeholder="請輸入您的姓名" />
+      </label>
+      <button id="startBtn">🍽️ 開始點餐</button>
+      <button id="viewMenuBtn">🍴 菜單</button>
+    </div>
+
+    <!-- 點餐表單 -->
+    <div id="orderDiv" class="hidden">
+      <div class="category-buttons" id="categoryButtons"></div>
+      <div id="orderSections"></div>
+      <div id="totalPriceBox">💳 總金額: $<span id="totalPrice">0</span></div>
+      
+      <!-- 點餐頁面的備註欄位 -->
+      <div style="margin-top: 20px;">
+        <label for="orderNote">備註:</label>
+        <textarea id="orderNote" placeholder="如有特殊需求請在此備註..."></textarea>
+      </div>
+      
+      <button id="submitOrder">✅ 送出訂單</button>
+    </div>
+
+    <!-- 菜單畫面 -->
+    <div id="menuDiv" class="hidden">
+      <h3>🍴 完整菜單</h3>
+      <div id="menuSections"></div>
+    </div>
+
+    <!-- 購物車畫面 -->
+    <div id="cartDiv" class="hidden">
+      <h3>🛒 購物車</h3>
+      <div id="cartItemsContainer"></div>
+      <div id="cartTotalPriceBox" class="hidden">
+        💳 總金額: $<span id="cartTotalPrice">0</span>
+      </div>
+      
+      <div style="margin-top: 20px;">
+        <label for="cartNote">備註:</label>
+        <textarea id="cartNote" placeholder="如有特殊需求請在此備註..."></textarea>
+      </div>
+      
+      <div class="cart-actions">
+        <button id="clearCartBtn" onclick="clearCart()">🗑️ 清空購物車</button>
+        <button id="continueOrderBtn" onclick="continueOrdering()">🍽️ 繼續點餐</button>
+        <button id="submitOrderFromCart" onclick="submitOrderFromCart()">✅ 送出訂單</button>
+      </div>
+    </div>
+
+    <!-- 訂單查詢 -->
+    <div id="queryDiv">
+      <h3>🔍 查詢訂單</h3>
+      <label>📋 流水號(4位數): 
+        <input type="text" id="queryInput" maxlength="4" placeholder="請輸入4位數流水號" />
+      </label>
+      <button id="queryBtn">🔎 立即查詢</button>
+      <div id="queryResultContainer" class="hidden">
+        <h4>📄 訂單資訊</h4>
+        <p><strong>👤 顧客名稱:</strong> <span id="queryName"></span></p>
+        <table id="queryTable">
+          <thead>
+            <tr><th>🥘 品項</th><th>💰 單價</th><th>📊 數量</th><th>💸 複價</th></tr>
+          </thead>
+          <tbody id="queryTableBody"></tbody>
+        </table>
+        
+        <!-- 查詢訂單的備註顯示 -->
+        <div id="queryNoteSection" class="note-section hidden">
+          <div class="note-label">📝 備註:</div>
+          <div id="queryNoteContent" class="note-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理員界面覆蓋 -->
+  <div class="admin-overlay" id="adminOverlay">
+    <div class="admin-modal">
+      <button class="admin-close-btn" onclick="toggleAdminOverlay()">×</button>
+      
+      <div id="adminLoginDiv">
+        <h2 style="text-align: center; margin-bottom: 20px;">🔑 管理員登入</h2>
+        <div style="text-align: center;">
+          <label>密碼: 
+            <input type="password" id="adminPassword" placeholder="輸入管理員密碼">
+          </label>
+          <button id="adminLoginBtn">登入管理</button>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <h3>📋 管理員控制台</h3>
+        <div class="admin-controls">
+          <button class="admin-back-btn" onclick="goBackToMain()">↩ 返回</button>
+          <button onclick="showAdminFunction('orders')">📑 訂單管理</button>
+          <button onclick="showAdminFunction('menu')">🍽️ 菜單管理</button>
+        </div>
+
+        <!-- 訂單管理區 -->
+        <div id="adminOrdersSection" class="">
+          <h4>訂單管理系統</h4>
+          <div class="admin-controls">
+            <button class="select-all-btn" onclick="selectAllOrders()">
+              <span id="selectAllText">全選</span>
+            </button>
+            <button onclick="deleteSelectedOrders()">刪除已選項目</button>
+            <button onclick="manualRefreshOrders()" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%) !important; box-shadow: 0 3px 10px rgba(23, 162, 184, 0.3) !important;">
+              🔄 立即更新
+            </button>
+            <span style="margin-left: 10px; color: #666; font-size: 0.9rem;">
+              已選擇: <span id="selectedCount">0</span> 項
+            </span>
+            <span style="margin-left: 10px; color: #888; font-size: 0.85rem;">
+              自動更新: <span id="autoUpdateStatus">每3秒</span>
+            </span>
+          </div>
+          <table id="adminTable">
+            <thead>
+              <tr>
+                <th class="checkbox-col">選擇</th>
+                <th>流水號</th>
+                <th>顧客名稱</th>
+                <th>餐點數量</th>
+                <th>總金額</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 菜單管理區 -->
+        <div id="adminMenuSection" class="hidden">
+          <h4>🍽️ 菜單管理</h4>
+          <div class="admin-controls">
+            <button class="select-all-btn" onclick="selectAllMenuItems()">
+              <span id="selectAllMenuText">全選</span>
+            </button>
+            <button onclick="deleteSelectedMenuItems()">刪除已選項目</button>
+            <button onclick="addNewMenuItem()">➕ 新增品項</button>
+            <button onclick="saveMenu()">💾 儲存菜單設定</button>
+            <span style="margin-left: 10px; color: #666; font-size: 0.9rem;">
+              已選擇: <span id="selectedMenuCount">0</span> 項
+            </span>
+          </div>
+          <table id="menuTable">
+            <thead>
+              <tr>
+                <th class="checkbox-col">選擇</th>
+                <th>品項名稱</th>
+                <th>單價</th>
+                <th>分類</th>
+                <th>售完</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="menuTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    var gk_isXlsx = false;
+    var gk_xlsxFileLookup = {};
+    var gk_fileData = {};
+
+    function filledCell(cell) {
+      return cell !== '' && cell != null;
+    }
+
+    function loadFileData(filename) {
+      if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+        try {
+          var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+          var firstSheetName = workbook.SheetNames[0];
+          var worksheet = workbook.Sheets[firstSheetName];
+          var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+          var filteredData = jsonData.filter(row => row.some(filledCell));
+          var headerRowIndex = filteredData.findIndex((row, index) =>
+            row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+          );
+          if (headerRowIndex === -1 || headerRowIndex > 25) {
+            headerRowIndex = 0;
+          }
+          var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex));
+          csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+          return csv;
+        } catch (e) {
+          console.error(e);
+          return "";
+        }
+      }
+      return gk_fileData[filename] || "";
+    }
+
+    // 修改：載入菜單函數 (新增全域 async loadMenu)
+    async function loadMenu() {
+      try {
+        const res = await fetch('https://calm-meadow-612a.weiding741-0f0.workers.dev/menu', {
+          method: 'GET'
+        });
+        const data = await res.json();
+        if (data.success) {
+          const oldOrderState = [...orderState]; // 保留舊的 orderState
+          menu = data.menu;
+          tempMenu = [...menu];
+          // 更新 UI (如果已在菜單管理)
+          if (document.getElementById('adminMenuSection') && !document.getElementById('adminMenuSection').classList.contains('hidden')) {
+            renderMenuTable();
+          }
+          renderMenuSections();  // 更新菜單顯示
+          // 保留 qty，更新 soldOut
+          orderState = menu.map((item, index) => ({ 
+            ...item, 
+            qty: oldOrderState[index]?.qty || 0 
+          }));  // 保留原有的 qty
+          if (orderDiv.classList.contains('hidden') === false) {
+            renderOrderSections();  // 如果在點餐中
+          }
+          updateCartCount(); // 更新購物車數量
+        } else {
+          console.error('載入菜單失敗:', data.error);
+          // Fallback 到 localStorage
+          menu = JSON.parse(localStorage.getItem('menu')) || [
+            // 預設菜單陣列 (完整)
+            { name: '魯水餃', price: 70, category: '主食', soldOut: false },
+            { name: '蒸煮麵', price: 20, category: '主食', soldOut: false },
+            { name: '鍋燒麵', price: 20, category: '主食', soldOut: false },
+            { name: '張君雅', price: 15, category: '主食', soldOut: false },
+            { name: '王子麵', price: 15, category: '主食', soldOut: false },
+            { name: '冬粉', price: 15, category: '主食', soldOut: false },
+            { name: '麻辣鴨血', price: 30, category: '麻辣系列', soldOut: false },
+            { name: '麻辣百頁', price: 30, category: '麻辣系列', soldOut: false },
+            { name: '麻辣豆干', price: 30, category: '麻辣系列', soldOut: false },
+            { name: '麻辣綜合', price: 50, category: '麻辣系列', soldOut: false },
+            { name: '鴨頭', price: 50, category: '肉類', soldOut: false },
+            { name: '腱子肉', price: 50, category: '肉類', soldOut: false },
+            { name: '排骨酥', price: 40, category: '肉類', soldOut: false },
+            { name: '大腸', price: 30, category: '肉類', soldOut: false },
+            { name: '粉腸', price: 30, category: '肉類', soldOut: false },
+            { name: '豬肉片', price: 50, category: '肉類', soldOut: false },
+            { name: '鴨翅', price: 30, category: '肉類', soldOut: false },
+            { name: '豬頭皮', price: 30, category: '肉類', soldOut: false },
+            { name: '豬耳朵', price: 30, category: '肉類', soldOut: false },
+            { name: '雞胗', price: 25, category: '肉類', soldOut: false },
+            { name: '雞心', price: 25, category: '肉類', soldOut: false },
+            { name: '雞腱', price: 25, category: '肉類', soldOut: false },
+            { name: '雞尾椎', price: 20, category: '肉類', soldOut: false },
+            { name: '豬皮', price: 20, category: '肉類', soldOut: false },
+            { name: '雞腳(3支)', price: 10, category: '肉類', soldOut: false },
+            { name: '魚餃', price: 25, category: '火鍋料', soldOut: false },
+            { name: '燕餃', price: 25, category: '火鍋料', soldOut: false },
+            { name: '米腸', price: 20, category: '火鍋料', soldOut: false },
+            { name: '米血', price: 20, category: '火鍋料', soldOut: false },
+            { name: '板條', price: 20, category: '火鍋料', soldOut: false },
+            { name: '豬血', price: 20, category: '火鍋料', soldOut: false },
+            { name: '鴨血', price: 20, category: '火鍋料', soldOut: false },
+            { name: '龍蝦棒', price: 20, category: '火鍋料', soldOut: false },
+            { name: '蘿蔔糕', price: 15, category: '火鍋料', soldOut: false },
+            { name: '甜不辣(2個)', price: 15, category: '火鍋料', soldOut: false },
+            { name: '貢丸(2個)', price: 15, category: '火鍋料', soldOut: false },
+            { name: '芋粿', price: 15, category: '火鍋料', soldOut: false },
+            { name: '黑輪', price: 15, category: '火鍋料', soldOut: false },
+            { name: '海帶', price: 10, category: '火鍋料', soldOut: false },
+            { name: '芋角丸', price: 10, category: '火鍋料', soldOut: false },
+            { name: '烏蛋(5個)', price: 20, category: '火鍋料', soldOut: false },
+            { name: '黃金魚丸(4個)', price: 20, category: '火鍋料', soldOut: false },
+            { name: '水晶餃(4個)', price: 20, category: '火鍋料', soldOut: false },
+            { name: '蟹肉棒(4個)', price: 20, category: '火鍋料', soldOut: false },
+            { name: '鑫鑫腸(4個)', price: 20, category: '火鍋料', soldOut: false },
+            { name: '熱狗(4個)', price: 20, category: '火鍋料', soldOut: false },
+            { name: '百頁豆腐', price: 25, category: '豆製類', soldOut: false },
+            { name: '凍豆腐', price: 25, category: '豆製類', soldOut: false },
+            { name: '蘭花干', price: 30, category: '豆製類', soldOut: false },
+            { name: '豆皮', price: 20, category: '豆製類', soldOut: false },
+            { name: '豆包', price: 15, category: '豆製類', soldOut: false },
+            { name: '大豆干', price: 20, category: '豆製類', soldOut: false },
+            { name: '小豆干(2個)', price: 15, category: '豆製類', soldOut: false },
+            { name: '高麗菜', price: 20, category: '青菜', soldOut: false },
+            { name: '大陸妹', price: 20, category: '青菜', soldOut: false },
+            { name: '空心菜', price: 20, category: '青菜', soldOut: false },
+            { name: '金針菇', price: 20, category: '青菜', soldOut: false },
+            { name: '秀珍菇', price: 20, category: '青菜', soldOut: false },
+            { name: '小黃瓜', price: 20, category: '青菜', soldOut: false },
+            { name: '青椒', price: 20, category: '青菜', soldOut: false },
+            { name: '木耳', price: 20, category: '青菜', soldOut: false },
+            { name: '豆芽菜', price: 20, category: '青菜', soldOut: false },
+            { name: '綠花椰菜', price: 20, category: '青菜', soldOut: false },
+            { name: '菜頭', price: 20, category: '青菜', soldOut: false },
+            { name: '洋蔥', price: 20, category: '青菜', soldOut: false },
+            { name: '四季豆', price: 20, category: '青菜', soldOut: false },
+            { name: '玉米筍', price: 20, category: '青菜', soldOut: false }
+          ];
+          tempMenu = [...menu];
+          localStorage.setItem('menu', JSON.stringify(menu));
+        }
+      } catch (err) {
+        console.error('載入菜單錯誤:', err);
+      }
+    }
+
+    // 初始化
+    const categories = ['主食', '麻辣系列', '肉類', '火鍋料', '豆製類', '青菜'];
+    let menu = [];
+    let tempMenu = [];
+    let orderState = [];
+    const startDiv = document.getElementById('startDiv');
+    const orderDiv = document.getElementById('orderDiv');
+    const menuDiv = document.getElementById('menuDiv');
+    const cartDiv = document.getElementById('cartDiv');
+    const customerNameInput = document.getElementById('customerName');
+    const startBtn = document.getElementById('startBtn');
+    const viewMenuBtn = document.getElementById('viewMenuBtn');
+    const orderSections = document.getElementById('orderSections');
+    const categoryButtons = document.getElementById('categoryButtons');
+    const totalPriceEl = document.getElementById('totalPrice');
+    const submitOrderBtn = document.getElementById('submitOrder');
+    const menuSections = document.getElementById('menuSections');
+    const cartItemsContainer = document.getElementById('cartItemsContainer');
+    const cartTotalPriceEl = document.getElementById('cartTotalPrice');
+    const cartTotalPriceBox = document.getElementById('cartTotalPriceBox');
+    const cartNote = document.getElementById('cartNote');
+    const orderNote = document.getElementById('orderNote');
+
+    // 售完狀態相關
+    let allOrders = [];
+    let selectedOrders = new Set();
+    let expandedOrders = new Set();
+    let selectedMenuItems = new Set();
+
+    // 開始點餐
+    startBtn.onclick = () => {
+      const name = customerNameInput.value.trim();
+      if (!name) {
+        alert('請輸入顧客名稱');
+        return;
+      }
+      startDiv.classList.add('hidden');
+      orderDiv.classList.remove('hidden');
+      document.querySelector('.back-to-start-btn').classList.remove('hidden');
+      document.querySelector('.refresh-menu-btn').classList.remove('hidden');
+      document.querySelector('.cart-toggle-btn').classList.remove('hidden');
+      renderCategoryButtons();
+      renderOrderSections();
+    };
+
+    viewMenuBtn.onclick = () => {
+      startDiv.classList.add('hidden');
+      menuDiv.classList.remove('hidden');
+      document.querySelector('.back-to-start-btn').classList.remove('hidden');
+      document.querySelector('.cart-toggle-btn').classList.add('hidden');
+      renderMenuSections();
+    };
+
+    // 更新購物車數量顯示
+    function updateCartCount() {
+      const totalItems = orderState.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartCount').textContent = totalItems;
+    }
+
+    // 顯示購物車
+    function showCart() {
+      orderDiv.classList.add('hidden');
+      menuDiv.classList.add('hidden');
+      cartDiv.classList.remove('hidden');
+      renderCartItems();
+    }
+
+    // 渲染購物車內容
+    function renderCartItems() {
+      const cartItems = orderState.filter(item => item.qty > 0 && !item.soldOut);
+      
+      if (cartItems.length === 0) {
+        cartItemsContainer.innerHTML = '<p style="text-align: center; padding: 20px; color: #666;">購物車是空的</p>';
+        cartTotalPriceBox.classList.add('hidden');
+        return;
+      }
+      
+      let html = '<table><thead><tr><th>品項</th><th>單價</th><th>數量</th><th>小計</th></tr></thead><tbody>';
+      
+      cartItems.forEach(item => {
+        const subtotal = item.price * item.qty;
+        html += `
+          <tr>
+            <td style="font-weight: 600;">${item.name}</td>
+            <td>$${item.price}</td>
+            <td>${item.qty}</td>
+            <td>$${subtotal}</td>
+          </tr>
+        `;
+      });
+      
+      html += '</tbody></table>';
+      cartItemsContainer.innerHTML = html;
+      
+      // 計算總金額
+      const total = cartItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      cartTotalPriceEl.textContent = total;
+      cartTotalPriceBox.classList.remove('hidden');
+    }
+
+    // 清空購物車
+    function clearCart() {
+      if (orderState.filter(item => item.qty > 0).length === 0) {
+        alert('購物車已經是空的');
+        return;
+      }
+      
+      if (!confirm('確定要清空購物車嗎？')) return;
+      
+      orderState.forEach(item => {
+        item.qty = 0;
+      });
+      
+      renderOrderSections();
+      renderCartItems();
+      updateCartCount();
+      alert('購物車已清空');
+    }
+
+    // 繼續點餐
+    function continueOrdering() {
+      cartDiv.classList.add('hidden');
+      orderDiv.classList.remove('hidden');
+    }
+
+    // 從購物車送出訂單
+    async function submitOrderFromCart() {
+      if (isSubmitting) {
+        alert('訂單上傳中，請稍候...');
+        return;
+      }
+
+      // 新增：送出前重新載入菜單，檢查最新售完狀態
+      try {
+        await loadMenu(); // 重新載入菜單，更新 orderState 的 soldOut，但保留 qty
+        renderOrderSections(); // 更新 UI 以顯示最新售完狀態
+      } catch (err) {
+        console.error('重新載入菜單失敗:', err);
+        alert('檢查菜單狀態失敗，請稍後再試');
+        return;
+      }
+
+      const orderItems = orderState.filter(i => !i.soldOut && i.qty > 0);
+      // 檢查是否有原本選的項目現在售完
+      const soldOutItems = orderState.filter(i => i.soldOut && i.qty > 0);
+      if (soldOutItems.length > 0) {
+        const soldOutList = soldOutItems.map(i => `${i.name} x${i.qty}`).join('\n');
+        alert(`⚠️ 提醒：以下您所選的品項已售完，系統已自動移除這些項目，請確認其他訂單項目是否正確後重新送出。\n\n售完品項：\n${soldOutList}\n\n其他已選項目將保留不變。`);
+        // 將售完項目的 qty 設為 0，但保留其他
+        soldOutItems.forEach(i => {
+          const index = orderState.findIndex(item => item.name === i.name && item.category === i.category);
+          if (index !== -1) orderState[index].qty = 0;
+        });
+        renderOrderSections();
+        renderCartItems();
+        updateCartCount();
+        return;
+      }
+
+      if (orderItems.length === 0) {
+        alert('請至少點一個可用餐點');
+        return;
+      }
+      
+      const total = orderItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const note = cartNote.value.trim();
+      const noteText = note ? `\n📝 備註: ${note}` : '';
+      
+      if (!confirm(`顧客: ${customerNameInput.value}\n訂單:\n${orderItems.map(i => `${i.name} x${i.qty} = ${i.price * i.qty}`).join('\n')}${noteText}\n總金額: ${total}\n\n確認送出？`)) return;
+
+      isSubmitting = true;
+      const submitBtn = document.getElementById('submitOrderFromCart');
+      const clearCartBtn = document.getElementById('clearCartBtn');
+      const continueOrderBtn = document.getElementById('continueOrderBtn');
+      
+      // 禁用所有按鈕
+      submitBtn.disabled = true;
+      clearCartBtn.disabled = true;
+      continueOrderBtn.disabled = true;
+      
+      submitBtn.style.opacity = '0.6';
+      clearCartBtn.style.opacity = '0.6';
+      continueOrderBtn.style.opacity = '0.6';
+      
+      submitBtn.textContent = '⏳ 訂單上傳中...';
+
+      try {
+        const orderData = {
+          name: customerNameInput.value, 
+          order: orderItems,
+          note: note
+        };
+        
+        const res = await fetch('https://calm-meadow-612a.weiding741-0f0.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`✅ 訂單已成功送出！\n流水號: ${data.sn}`);
+          location.reload();
+        } else {
+          alert('❌ 送出失敗: ' + (data.msg || data.error));
+          resetSubmitButton();
+        }
+      } catch (err) {
+        alert('❌ 送出失敗: ' + err);
+        resetSubmitButton();
+      }
+    }
+
+    function resetSubmitButton() {
+      isSubmitting = false;
+      const submitBtn = document.getElementById('submitOrderFromCart');
+      const clearCartBtn = document.getElementById('clearCartBtn');
+      const continueOrderBtn = document.getElementById('continueOrderBtn');
+      
+      // 重新啟用所有按鈕
+      submitBtn.disabled = false;
+      clearCartBtn.disabled = false;
+      continueOrderBtn.disabled = false;
+      
+      submitBtn.style.opacity = '1';
+      clearCartBtn.style.opacity = '1';
+      continueOrderBtn.style.opacity = '1';
+      
+      submitBtn.textContent = '✅ 送出訂單';
+    }
+
+    // 修改：返回按鈕邏輯 - 返回上一頁
+    function goBack() {
+      if (cartDiv.classList.contains('hidden') === false) {
+        // 如果在購物車頁面，返回點餐頁面
+        cartDiv.classList.add('hidden');
+        orderDiv.classList.remove('hidden');
+      } else if (orderDiv.classList.contains('hidden') === false) {
+        // 如果在點餐頁面，返回首頁
+        goBackToStart();
+      } else if (menuDiv.classList.contains('hidden') === false) {
+        // 如果在菜單頁面，返回首頁
+        goBackToStart();
+      }
+    }
+
+    function renderCategoryButtons() {
+      categoryButtons.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.textContent = '全部';
+      allBtn.onclick = () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      categoryButtons.appendChild(allBtn);
+      const uniqueCategories = [...new Set(menu.map(item => item.category))];
+      uniqueCategories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.textContent = cat;
+        btn.onclick = () => {
+          const section = document.querySelector(`[data-category="${cat}"]`);
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth' });
+          }
+        };
+        categoryButtons.appendChild(btn);
+      });
+    }
+
+    function renderMenuSections() {
+      menuSections.innerHTML = '';
+      const grouped = {};
+      menu.forEach(item => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push(item);
+      });
+      Object.entries(grouped).forEach(([cat, items]) => {
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        section.dataset.category = cat;
+        section.innerHTML = `<h3>${cat}</h3><table><thead><tr><th>品項</th><th>單價</th></tr></thead><tbody></tbody></table>`;
+        const tbody = section.querySelector('tbody');
+        items.forEach(item => {
+          const row = document.createElement('tr');
+          const displayName = item.soldOut ? `${item.name} (售完)` : item.name;
+          row.innerHTML = `<td style="font-weight: 600;">${displayName}</td><td>$${item.price}</td>`;
+          if (item.soldOut) {
+            row.classList.add('sold-out');
+          }
+          tbody.appendChild(row);
+        });
+        menuSections.appendChild(section);
+      });
+    }
+
+    function renderOrderSections() {
+      orderSections.innerHTML = '';
+      const grouped = {};
+      orderState.forEach((item, globalIndex) => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push({ ...item, globalIndex });
+      });
+      Object.entries(grouped).forEach(([cat, items]) => {
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        section.dataset.category = cat;
+        section.innerHTML = `<h3>${cat}</h3><table><thead><tr><th>品項</th><th>單價</th><th>數量</th><th>小計</th></tr></thead><tbody></tbody></table>`;
+        const tbody = section.querySelector('tbody');
+        items.forEach(item => {
+          const subtotal = item.price * item.qty;
+          const row = document.createElement('tr');
+          const displayName = item.soldOut ? `${item.name} (售完)` : item.name;
+          if (item.soldOut) {
+            row.classList.add('sold-out');
+            row.innerHTML = `
+              <td style="font-weight: 600; min-width: 120px;">${displayName}</td>
+              <td style="min-width: 80px;">$${item.price}</td>
+              <td style="min-width: 100px;">售完</td>
+              <td style="min-width: 80px;">$0</td>
+            `;
+          } else {
+            row.innerHTML = `
+              <td style="font-weight: 600; min-width: 120px;">${displayName}</td>
+              <td style="min-width: 80px;">$${item.price}</td>
+              <td style="min-width: 100px;">
+                <button onclick="changeQty(${item.globalIndex}, -1)">−</button>
+                <span style="margin: 0 6px; font-weight: bold;">${item.qty}</span>
+                <button onclick="changeQty(${item.globalIndex}, 1)">+</button>
+              </td>
+              <td style="min-width: 80px;">$${subtotal}</td>
+            `;
+          }
+          tbody.appendChild(row);
+        });
+        const table = section.querySelector('table');
+        section.appendChild(table);
+        orderSections.appendChild(section);
+      });
+      const total = orderState.reduce((sum, i) => sum + (i.soldOut ? 0 : i.price * i.qty), 0);
+      totalPriceEl.textContent = total;
+      updateCartCount();
+    }
+
+    function changeQty(index, delta) {
+      if (orderState[index].soldOut) {
+        return; // 售完無法修改
+      }
+      let qty = orderState[index].qty + delta;
+      if (qty < 0) qty = 0;
+      if (qty > 99) qty = 99;
+      orderState[index].qty = qty;
+      renderOrderSections();
+    }
+
+    function refreshMenu() {
+      loadMenu();
+    }
+
+    let isSubmitting = false;
+
+    // 修改：從點餐頁面送出訂單，包含備註
+    submitOrderBtn.onclick = async () => {
+      if (isSubmitting) {
+        alert('訂單上傳中，請稍候...');
+        return;
+      }
+
+      // 新增：送出前重新載入菜單，檢查最新售完狀態
+      try {
+        await loadMenu(); // 重新載入菜單，更新 orderState 的 soldOut，但保留 qty
+        renderOrderSections(); // 更新 UI 以顯示最新售完狀態
+      } catch (err) {
+        console.error('重新載入菜單失敗:', err);
+        alert('檢查菜單狀態失敗，請稍後再試');
+        return;
+      }
+
+      const orderItems = orderState.filter(i => !i.soldOut && i.qty > 0);
+      // 檢查是否有原本選的項目現在售完
+      const soldOutItems = orderState.filter(i => i.soldOut && i.qty > 0);
+      if (soldOutItems.length > 0) {
+        const soldOutList = soldOutItems.map(i => `${i.name} x${i.qty}`).join('\n');
+        alert(`⚠️ 提醒：以下您所選的品項已售完，系統已自動移除這些項目，請確認其他訂單項目是否正確後重新送出。\n\n售完品項：\n${soldOutList}\n\n其他已選項目將保留不變。`);
+        // 將售完項目的 qty 設為 0，但保留其他
+        soldOutItems.forEach(i => {
+          const index = orderState.findIndex(item => item.name === i.name && item.category === i.category);
+          if (index !== -1) orderState[index].qty = 0;
+        });
+        renderOrderSections();
+        return;
+      }
+
+      if (orderItems.length === 0) {
+        alert('請至少點一個可用餐點');
+        return;
+      }
+      const total = orderItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const note = orderNote.value.trim();
+      const noteText = note ? `\n📝 備註: ${note}` : '';
+      
+      if (!confirm(`顧客: ${customerNameInput.value}\n訂單:\n${orderItems.map(i => `${i.name} x${i.qty} = ${i.price * i.qty}`).join('\n')}${noteText}\n總金額: ${total}\n\n確認送出？`)) return;
+
+      isSubmitting = true;
+      submitOrderBtn.disabled = true;
+      submitOrderBtn.style.opacity = '0.6';
+      submitOrderBtn.textContent = '⏳ 訂單上傳中...';
+
+      try {
+        const orderData = {
+          name: customerNameInput.value, 
+          order: orderItems,
+          note: note
+        };
+        
+        const res = await fetch('https://calm-meadow-612a.weiding741-0f0.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`✅ 訂單已成功送出！\n流水號: ${data.sn}`);
+          location.reload();
+        } else {
+          alert('❌ 送出失敗: ' + (data.msg || data.error));
+          resetSubmitButtonFromOrder();
+        }
+      } catch (err) {
+        alert('❌ 送出失敗: ' + err);
+        resetSubmitButtonFromOrder();
+      }
+    };
+
+    function resetSubmitButtonFromOrder() {
+      isSubmitting = false;
+      submitOrderBtn.disabled = false;
+      submitOrderBtn.style.opacity = '1';
+      submitOrderBtn.textContent = '✅ 送出訂單';
+    }
+
+    // 修改：查詢訂單時顯示備註
+    document.getElementById('queryBtn').onclick = async () => {
+      const sn = document.getElementById('queryInput').value.trim();
+      if (!/^\d{4}$/.test(sn)) {
+        alert('請輸入正確4位數流水號');
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://calm-meadow-612a.weiding741-0f0.workers.dev/?sn=${sn}`);
+        const data = await res.json();
+        if (data.success && data.orders.length > 0) {
+          const order = data.orders[0];
+          document.getElementById('queryResultContainer').classList.remove('hidden');
+          document.getElementById('queryName').textContent = order.name;
+          const tbody = document.getElementById('queryTableBody');
+          tbody.innerHTML = '';
+          order.order.forEach(item => {
+            const subtotal = item.price * item.qty;
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${item.name}</td><td>$${item.price}</td><td>${item.qty}</td><td>$${subtotal}</td>`;
+            tbody.appendChild(row);
+          });
+          
+          // 顯示備註
+          const noteSection = document.getElementById('queryNoteSection');
+          const noteContent = document.getElementById('queryNoteContent');
+          if (order.note && order.note.trim() !== '') {
+            noteContent.textContent = order.note;
+            noteSection.classList.remove('hidden');
+          } else {
+            noteContent.textContent = '無備註';
+            noteContent.classList.add('no-note');
+            noteSection.classList.remove('hidden');
+          }
+        } else {
+          alert('查無此訂單');
+          document.getElementById('queryResultContainer').classList.add('hidden');
+        }
+      } catch (err) {
+        alert('查詢失敗');
+        console.error(err);
+      }
+    };
+
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const adminPasswordInput = document.getElementById('adminPassword');
+    const adminPanel = document.getElementById('adminPanel');
+    const adminTableBody = document.getElementById('adminTableBody');
+    const adminLoginDiv = document.getElementById('adminLoginDiv');
+
+    function toggleAdminOverlay() {
+      const overlay = document.getElementById('adminOverlay');
+      overlay.classList.toggle('show');
+      
+      if (!overlay.classList.contains('show')) {
+        adminPanel.classList.add('hidden');
+        adminLoginDiv.style.display = 'block';
+        adminPasswordInput.value = '';
+        selectedOrders.clear();
+        expandedOrders.clear();
+        selectedMenuItems.clear();
+        tempMenu = [...menu];
+        stopAdminAutoRefresh();
+        document.getElementById('adminOrdersSection').classList.remove('hidden');
+        document.getElementById('adminMenuSection').classList.add('hidden');
+        document.querySelectorAll('.admin-controls button').forEach(btn => btn.classList.remove('active'));
+      }
+    }
+
+    let adminRefreshInterval = null;
+
+    adminLoginBtn.onclick = async () => {
+      const pwd = adminPasswordInput.value.trim();
+      if (!pwd) {
+        alert('請輸入管理員密碼');
+        return;
+      }
+      
+      if (pwd !== '1234') {
+        alert('❌ 管理員密碼錯誤！');
+        adminPasswordInput.value = '';
+        adminPasswordInput.focus();
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://calm-meadow-612a.weiding741-0f0.workers.dev/?all=1&adminPassword=${pwd}`);
+        const data = await res.json();
+        if (data.success) {
+          adminLoginDiv.style.display = 'none';
+          adminPanel.classList.remove('hidden');
+          allOrders = data.orders;
+          await loadMenu();  // 新增：登入後重新載入菜單
+          renderAdminTable();
+          renderMenuTable();
+          showAdminFunction('orders');
+          startAdminAutoRefresh(pwd);
+        } else {
+          alert('❌ 管理員驗證失敗或無法取得訂單');
+        }
+      } catch (err) {
+        alert('❌ 連線失敗，請檢查網路狀態');
+        console.error(err);
+      }
+    };
+
+    function startAdminAutoRefresh(password) {
+      if (adminRefreshInterval) {
+        clearInterval(adminRefreshInterval);
+      }
+      
+      adminRefreshInterval = setInterval(async () => {
+        await refreshOrderList(password);
+      }, 3000);
+    }
+
+    async function manualRefreshOrders() {
+      const pwd = adminPasswordInput.value.trim();
+      if (!pwd) {
+        alert('請重新登入管理員');
+        return;
+      }
+      
+      const refreshBtn = document.querySelector('[onclick="manualRefreshOrders()"]');
+      if (!refreshBtn) return;
+      
+      const originalText = refreshBtn.innerHTML;
+      refreshBtn.innerHTML = '⏳ 更新中...';
+      refreshBtn.disabled = true;
+      refreshBtn.style.opacity = '0.6';
+      refreshBtn.style.cursor = 'not-allowed';
+      
+      try {
+        await refreshOrderList(pwd, true);
+        refreshBtn.innerHTML = '✅ 已更新';
+        refreshBtn.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+        setTimeout(() => {
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+          refreshBtn.style.opacity = '1';
+          refreshBtn.style.cursor = 'pointer';
+          refreshBtn.style.background = 'linear-gradient(135deg, #17a2b8 0%, #138496 100%)';
+        }, 1000);
+      } catch (err) {
+        console.error('手動更新失敗:', err);
+        alert('❌ 更新失敗，請檢查網路連線');
+        refreshBtn.innerHTML = originalText;
+        refreshBtn.disabled = false;
+        refreshBtn.style.opacity = '1';
+        refreshBtn.style.cursor = 'pointer';
+        refreshBtn.style.background = 'linear-gradient(135deg, #17a2b8 0%, #138496 100%)';
+      }
+    }
+
+    async function refreshOrderList(password, isManual = false) {
+      try {
+        const res = await fetch(`https://calm-meadow-612a.weiding741-0f0.workers.dev/?all=1&adminPassword=${password}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        }
+        
+        const data = await res.json();
+        if (data.success) {
+          const previousOrderIds = new Set(allOrders.map(o => o.sn));
+          allOrders = [...data.orders];
+          
+          const previousExpanded = new Set(expandedOrders);
+          
+          const previousSelected = Array.from(selectedOrders);
+          selectedOrders.clear();
+          renderAdminTable();
+          
+          previousExpanded.forEach(sn => {
+            const detailRow = document.getElementById(`details-${sn}`);
+            if (detailRow) {
+              detailRow.classList.remove('hidden');
+              expandedOrders.add(sn);
+            }
+          });
+          
+          previousSelected.forEach(sn => {
+            const checkbox = adminTableBody.querySelector(`input[value="${sn}"]`);
+            if (checkbox) {
+              checkbox.checked = true;
+              selectedOrders.add(sn);
+            }
+          });
+          updateSelectedCount();
+          
+          const newOrders = allOrders.filter(o => !previousOrderIds.has(o.sn));
+          if (newOrders.length > 0 && isManual) {
+            alert(`✅ 已成功更新，新增 ${newOrders.length} 筆訂單`);
+          }
+          if (newOrders.length > 0) {
+            const statusSpan = document.getElementById('autoUpdateStatus');
+            if (statusSpan) {
+              statusSpan.textContent = `每3秒 (新增${newOrders.length}筆)`;
+              statusSpan.style.color = '#e74c3c';
+              statusSpan.style.fontWeight = 'bold';
+              setTimeout(() => {
+                statusSpan.textContent = '每3秒';
+                statusSpan.style.color = '#888';
+                statusSpan.style.fontWeight = 'normal';
+              }, 3000);
+            }
+          }
+        } else {
+          throw new Error(data.error || '無法取得訂單資料');
+        }
+      } catch (err) {
+        console.error('刷新訂單列表失敗:', err);
+        if (isManual) {
+          throw err;
+        }
+      }
+    }
+
+    function stopAdminAutoRefresh() {
+      if (adminRefreshInterval) {
+        clearInterval(adminRefreshInterval);
+        adminRefreshInterval = null;
+      }
+    }
+
+    // 修改：管理員訂單顯示備註
+    function renderAdminTable() {
+      adminTableBody.innerHTML = '';
+      allOrders.forEach(o => {
+        const mainRow = document.createElement('tr');
+        mainRow.className = 'order-row';
+        mainRow.innerHTML = `
+          <td class="checkbox-col">
+            <input type="checkbox" value="${o.sn}" onchange="updateSelection(this)">
+          </td>
+          <td>${o.sn}</td>
+          <td>${o.name}</td>
+          <td>${o.order.reduce((sum, i) => sum + i.qty, 0)}</td>
+          <td>$${o.total}</td>
+          <td><button onclick="deleteOrder('${o.sn}')">刪除</button></td>
+        `;
+        adminTableBody.appendChild(mainRow);
+
+        const detailRow = document.createElement('tr');
+        detailRow.className = 'order-details hidden';
+        detailRow.id = `details-${o.sn}`;
+        
+        // 建立備註顯示
+        let noteHtml = '';
+        if (o.note && o.note.trim() !== '') {
+          noteHtml = `
+            <div class="note-section" style="margin-top: 15px;">
+              <div class="note-label">📝 備註:</div>
+              <div class="note-content">${o.note}</div>
+            </div>
+          `;
+        } else {
+          noteHtml = `
+            <div class="note-section" style="margin-top: 15px;">
+              <div class="note-label">📝 備註:</div>
+              <div class="note-content no-note">無備註</div>
+            </div>
+          `;
+        }
+        
+        detailRow.innerHTML = `
+          <td colspan="6">
+            <h4 style="margin-bottom: 15px;">訂單詳情 - ${o.sn}</h4>
+            <table style="width: 100%; margin: 0;">
+              <thead>
+                <tr><th>品項</th><th>單價</th><th>數量</th><th>小計</th></tr>
+              </thead>
+              <tbody>
+                ${o.order.map(item => `
+                  <tr>
+                    <td>${item.name}</td>
+                    <td>$${item.price}</td>
+                    <td>${item.qty}</td>
+                    <td>$${item.price * item.qty}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            ${noteHtml}
+          </td>
+        `;
+        adminTableBody.appendChild(detailRow);
+
+        mainRow.addEventListener('click', (e) => {
+          if (e.target.type === 'checkbox' || e.target.tagName === 'BUTTON') return;
+          const detailRow = document.getElementById(`details-${o.sn}`);
+          detailRow.classList.toggle('hidden');
+          
+          if (!detailRow.classList.contains('hidden')) {
+            expandedOrders.add(o.sn);
+          } else {
+            expandedOrders.delete(o.sn);
+          }
+        });
+      });
+      updateSelectedCount();
+    }
+
+    function updateSelection(checkbox) {
+      if (checkbox.checked) {
+        selectedOrders.add(checkbox.value);
+      } else {
+        selectedOrders.delete(checkbox.value);
+      }
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      document.getElementById('selectedCount').textContent = selectedOrders.size;
+      const totalOrders = allOrders.length;
+      const selectAllBtn = document.getElementById('selectAllText');
+      if (selectedOrders.size === 0) {
+        selectAllBtn.textContent = '全選';
+      } else if (selectedOrders.size === totalOrders) {
+        selectAllBtn.textContent = '取消全選';
+      } else {
+        selectAllBtn.textContent = '全選';
+      }
+    }
+
+    function selectAllOrders() {
+      const checkboxes = adminTableBody.querySelectorAll('input[type="checkbox"]');
+      const selectAllText = document.getElementById('selectAllText').textContent;
+      
+      if (selectAllText === '全選') {
+        checkboxes.forEach(cb => {
+          cb.checked = true;
+          selectedOrders.add(cb.value);
+        });
+      } else {
+        checkboxes.forEach(cb => {
+          cb.checked = false;
+          selectedOrders.delete(cb.value);
+        });
+      }
+      updateSelectedCount();
+    }
+
+    async function deleteSelectedOrders() {
+      if (selectedOrders.size === 0) {
+        alert('請先選擇要刪除的訂單');
+        return;
+      }
+      
+      if (!confirm(`確定要刪除選中的 ${selectedOrders.size} 筆訂單嗎？`)) return;
+      
+      const pwd = adminPasswordInput.value.trim();
+      const deletePromises = Array.from(selectedOrders).map(sn => 
+        fetch('https://calm-meadow-612a.weiding741-0f0.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'delete', order: { sn }, adminPassword: pwd })
+        })
+      );
+      
+      try {
+        const results = await Promise.all(deletePromises);
+        const successes = results.filter(r => r.ok).length;
+        
+        if (successes === selectedOrders.size) {
+          alert(`✅ 成功刪除 ${successes} 筆訂單`);
+        } else {
+          alert(`❌ 刪除了 ${successes} 筆訂單，${selectedOrders.size - successes} 筆失敗`);
+        }
+        
+        selectedOrders.clear();
+        expandedOrders.clear();
+        adminLoginBtn.onclick();
+      } catch (err) {
+        alert('❌ 刪除失敗，請檢查網路連線');
+        console.error(err);
+      }
+    }
+
+    async function deleteOrder(sn) {
+      if (!confirm(`確定刪除流水號 ${sn} 的訂單嗎？`)) return;
+      const pwd = adminPasswordInput.value.trim();
+      try {
+        const res = await fetch('https://calm-meadow-612a.weiding741-0f0.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'delete', order: { sn }, adminPassword: pwd })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(data.msg);
+          selectedOrders.delete(sn);
+          expandedOrders.delete(sn);
+          adminLoginBtn.onclick();
+        } else {
+          alert('❌ 刪除失敗: ' + (data.msg || '未知錯誤'));
+        }
+      } catch (err) {
+        alert('❌ 刪除失敗，請檢查網路連線');
+        console.error(err);
+      }
+    }
+
+    function showAdminFunction(section) {
+      const ordersSection = document.getElementById('adminOrdersSection');
+      const menuSection = document.getElementById('adminMenuSection');
+      const buttons = document.querySelectorAll('.admin-controls button:not(.admin-back-btn)');
+
+      buttons.forEach(btn => btn.classList.remove('active'));
+      if (section === 'orders') {
+        ordersSection.classList.remove('hidden');
+        menuSection.classList.add('hidden');
+        document.querySelector('button[onclick="showAdminFunction(\'orders\')"]').classList.add('active');
+      } else if (section === 'menu') {
+        ordersSection.classList.add('hidden');
+        menuSection.classList.remove('hidden');
+        document.querySelector('button[onclick="showAdminFunction(\'menu\')"]').classList.add('active');
+        renderMenuTable();
+      }
+    }
+
+    // 修改：新增上下移動功能
+    function renderMenuTable() {
+      const menuTableBody = document.getElementById('menuTableBody');
+      menuTableBody.innerHTML = '';
+      tempMenu.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="checkbox-col">
+            <input type="checkbox" value="${index}" onchange="updateMenuSelection(this)">
+          </td>
+          <td><input type="text" value="${item.name}" id="menuName${index}" /></td>
+          <td><input type="number" value="${item.price}" id="menuPrice${index}" min="0" step="1" /></td>
+          <td>
+            <select id="menuCategory${index}">
+              ${categories.map(cat => `<option value="${cat}" ${item.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+            </select>
+          </td>
+          <td class="checkbox-col"><input type="checkbox" id="menuSoldOut${index}" ${item.soldOut ? 'checked' : ''} /></td>
+          <td>
+            <button class="move-btn" onclick="moveMenuItemUp(${index})" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button class="move-btn" onclick="moveMenuItemDown(${index})" ${index === tempMenu.length-1 ? 'disabled' : ''}>↓</button>
+            <button onclick="deleteMenuItem(${index})">刪除</button>
+          </td>
+        `;
+        menuTableBody.appendChild(row);
+      });
+      updateMenuSelectedCount();
+    }
+
+    // 新增：上下移動功能
+    function moveMenuItemUp(index) {
+      saveCurrentMenuInputs();
+      if (index <= 0) return;
+      
+      // 交換位置
+      [tempMenu[index], tempMenu[index-1]] = [tempMenu[index-1], tempMenu[index]];
+      
+      // 更新選中的項目
+      const newSelected = new Set();
+      selectedMenuItems.forEach(i => {
+        if (i === index) newSelected.add(index-1);
+        else if (i === index-1) newSelected.add(index);
+        else newSelected.add(i);
+      });
+      selectedMenuItems = newSelected;
+      
+      renderMenuTable();
+    }
+
+    function moveMenuItemDown(index) {
+      saveCurrentMenuInputs();
+      if (index >= tempMenu.length - 1) return;
+      
+      // 交換位置
+      [tempMenu[index], tempMenu[index+1]] = [tempMenu[index+1], tempMenu[index]];
+      
+      // 更新選中的項目
+      const newSelected = new Set();
+      selectedMenuItems.forEach(i => {
+        if (i === index) newSelected.add(index+1);
+        else if (i === index+1) newSelected.add(index);
+        else newSelected.add(i);
+      });
+      selectedMenuItems = newSelected;
+      
+      renderMenuTable();
+    }
+
+    function saveCurrentMenuInputs() {
+      const newTempMenu = [];
+      tempMenu.forEach((_, index) => {
+        const nameInput = document.getElementById(`menuName${index}`);
+        const priceInput = document.getElementById(`menuPrice${index}`);
+        const categoryInput = document.getElementById(`menuCategory${index}`);
+        const soldOutInput = document.getElementById(`menuSoldOut${index}`);
+        if (nameInput && priceInput && categoryInput && soldOutInput) {
+          newTempMenu.push({
+            name: nameInput.value.trim(),
+            price: parseInt(priceInput.value) || 0,
+            category: categoryInput.value,
+            soldOut: soldOutInput.checked
+          });
+        }
+      });
+      tempMenu = newTempMenu;
+    }
+
+    function addNewMenuItem() {
+      saveCurrentMenuInputs();
+      tempMenu.push({ name: '', price: 0, category: categories[0], soldOut: false });
+      renderMenuTable();
+    }
+
+    function updateMenuSelection(checkbox) {
+      const index = parseInt(checkbox.value);
+      if (checkbox.checked) {
+        selectedMenuItems.add(index);
+      } else {
+        selectedMenuItems.delete(index);
+      }
+      updateMenuSelectedCount();
+    }
+
+    function updateMenuSelectedCount() {
+      document.getElementById('selectedMenuCount').textContent = selectedMenuItems.size;
+      const totalItems = tempMenu.length;
+      const selectAllBtn = document.getElementById('selectAllMenuText');
+      if (selectedMenuItems.size === 0) {
+        selectAllBtn.textContent = '全選';
+      } else if (selectedMenuItems.size === totalItems) {
+        selectAllBtn.textContent = '取消全選';
+      } else {
+        selectAllBtn.textContent = '全選';
+      }
+    }
+
+    function selectAllMenuItems() {
+      const checkboxes = document.getElementById('menuTableBody').querySelectorAll('input[type="checkbox"]');
+      const selectAllText = document.getElementById('selectAllMenuText').textContent;
+      
+      if (selectAllText === '全選') {
+        checkboxes.forEach(cb => {
+          cb.checked = true;
+          selectedMenuItems.add(parseInt(cb.value));
+        });
+      } else {
+        checkboxes.forEach(cb => {
+          cb.checked = false;
+          selectedMenuItems.delete(parseInt(cb.value));
+        });
+      }
+      updateMenuSelectedCount();
+    }
+
+    function deleteSelectedMenuItems() {
+      if (selectedMenuItems.size === 0) {
+        alert('請先選擇要刪除的品項');
+        return;
+      }
+      
+      if (!confirm(`確定要刪除選中的 ${selectedMenuItems.size} 個品項嗎？`)) return;
+      
+      saveCurrentMenuInputs();
+      const indices = Array.from(selectedMenuItems).sort((a, b) => b - a);
+      indices.forEach(index => tempMenu.splice(index, 1));
+      selectedMenuItems.clear();
+      alert('✅ 已暫存刪除操作，請點擊「儲存菜單設定」確認');
+      renderMenuTable();
+    }
+
+    // 修改 saveMenu 為 async，POST 到後端
+    async function saveMenu() {
+      const newMenu = [];
+      let hasError = false;
+      let errorMessage = '';
+
+      saveCurrentMenuInputs();
+      tempMenu.forEach((item, index) => {
+        const nameInput = item.name;
+        const priceInput = item.price;
+        const categoryInput = item.category;
+        const soldOutInput = item.soldOut;
+
+        if (!nameInput) {
+          hasError = true;
+          errorMessage = '請確保所有品項名稱不為空白';
+          return;
+        }
+        if (isNaN(priceInput)) {
+          hasError = true;
+          errorMessage = '請確保所有品項價格有效';
+          return;
+        }
+        if (priceInput <= 0) {
+          hasError = true;
+          errorMessage = '請確保所有品項價格大於 0';
+          return;
+        }
+        if (!categories.includes(categoryInput)) {
+          hasError = true;
+          errorMessage = '請確保所有品項分類有效';
+          return;
+        }
+        newMenu.push({ name: nameInput, price: priceInput, category: categoryInput, soldOut: soldOutInput });
+      });
+
+      if (hasError) {
+        alert(errorMessage);
+        return;
+      }
+
+      try {
+        const res = await fetch('https://calm-meadow-612a.weiding741-0f0.workers.dev/menu', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'adminPassword': '1234'  // 管理員驗證
+          },
+          body: JSON.stringify({ menu: newMenu })
+        });
+        const data = await res.json();
+        if (data.success) {
+          menu = [...newMenu];
+          tempMenu = [...menu];
+          localStorage.setItem('menu', JSON.stringify(menu));  // 保留本地備份 (可選)
+          alert('✅ 菜單已更新 (後端已同步)');
+          renderMenuTable();
+          renderOrderSections();
+          renderMenuSections();
+        } else {
+          alert('❌ 更新失敗: ' + (data.msg || data.error));
+        }
+      } catch (err) {
+        alert('❌ 連線失敗: ' + err);
+      }
+    }
+
+    function deleteMenuItem(index) {
+      if (!confirm(`確定刪除品項 "${tempMenu[index].name || '未命名'}" 嗎？`)) return;
+      saveCurrentMenuInputs();
+      tempMenu.splice(index, 1);
+      selectedMenuItems.delete(index);
+      alert('✅ 已暫存刪除操作，請點擊「儲存菜單設定」確認');
+      renderMenuTable();
+    }
+
+    function goBackToStart() {
+      startDiv.classList.remove('hidden');
+      orderDiv.classList.add('hidden');
+      menuDiv.classList.add('hidden');
+      cartDiv.classList.add('hidden');
+      customerNameInput.value = '';
+      orderState = menu.map(item => ({ ...item, qty: 0 }));
+      document.querySelector('.back-to-start-btn').classList.add('hidden');
+      document.querySelector('.refresh-menu-btn').classList.add('hidden');
+      document.querySelector('.cart-toggle-btn').classList.add('hidden');
+    }
+
+    function goBackToMain() {
+      toggleAdminOverlay();
+    }
+
+    // 初始化載入菜單
+    loadMenu();
+
+    // 返回按鈕
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!startDiv.classList.contains('hidden')) return;
+        if (orderDiv.classList.contains('hidden') && menuDiv.classList.contains('hidden') && cartDiv.classList.contains('hidden')) return;
+        goBackToStart();
+      }
+    });
+  </script>
+</body>
+</html>
